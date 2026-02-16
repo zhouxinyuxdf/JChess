@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jc.xiangqi.mapper.FavoriteMapper">
+
+    <resultMap id="FavoriteResultMap" type="com.jc.xiangqi.entity.Favorite">
+        <id property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="gameId" column="game_id"/>
+        <result property="createdAt" column="created_at"/>
+    </resultMap>
+
+    <resultMap id="GameResultMap" type="com.jc.xiangqi.entity.Game">
+        <id property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="title" column="title"/>
+        <result property="redPlayer" column="red_player"/>
+        <result property="blackPlayer" column="black_player"/>
+        <result property="event" column="event"/>
+        <result property="gameDate" column="game_date"/>
+        <result property="result" column="result"/>
+        <result property="comment" column="comment"/>
+        <result property="isPublic" column="is_public"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+        <result property="username" column="username"/>
+    </resultMap>
+
+    <select id="findById" resultMap="FavoriteResultMap">
+        SELECT * FROM favorites WHERE id = #{id}
+    </select>
+
+    <select id="findByUserIdAndGameId" resultMap="FavoriteResultMap">
+        SELECT * FROM favorites WHERE user_id = #{userId} AND game_id = #{gameId}
+    </select>
+
+    <select id="findFavoriteGamesByUserId" resultMap="GameResultMap">
+        SELECT g.*, u.username
+        FROM favorites f
+        INNER JOIN games g ON f.game_id = g.id
+        LEFT JOIN users u ON g.user_id = u.id
+        WHERE f.user_id = #{userId}
+        ORDER BY f.created_at DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="countByUserId" resultType="int">
+        SELECT COUNT(*) FROM favorites WHERE user_id = #{userId}
+    </select>
+
+    <insert id="insert" parameterType="com.jc.xiangqi.entity.Favorite" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO favorites (user_id, game_id, created_at)
+        VALUES (#{userId}, #{gameId}, NOW())
+    </insert>
+
+    <delete id="deleteByUserIdAndGameId">
+        DELETE FROM favorites WHERE user_id = #{userId} AND game_id = #{gameId}
+    </delete>
+
+</mapper>

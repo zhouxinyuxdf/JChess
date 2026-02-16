@@ -1,0 +1,379 @@
+@use 'sass:map';
+@use 'variables' as *;
+
+// ============================================
+// CSS Custom Properties for runtime theme switching
+// ============================================
+
+// Light theme (default)
+:root,
+[data-theme="light"] {
+  // Primary colors
+  --primary-color: #{$primary-color};
+  --primary-light: #{$primary-light};
+  --primary-dark: #{$primary-dark};
+  --primary-bg: #{$primary-bg};
+  
+  // Accent colors
+  --accent-color: #{$accent-color};
+  --accent-hover: #{$accent-hover};
+  
+  // Background colors - Light theme
+  --bg-color: #{map.get($light, bg-color)};
+  --bg-secondary: #{map.get($light, bg-secondary)};
+  --panel-bg: #{map.get($light, panel-bg)};
+  --header-bg: #{map.get($light, header-bg)};
+  --item-bg: #{map.get($light, item-bg)};
+  --hover-bg: #{map.get($light, hover-bg)};
+  --input-bg: #{map.get($light, input-bg)};
+  --button-bg: #{map.get($light, button-bg)};
+  
+  // Text colors - Light theme
+  --text-color: #{map.get($light, text-color)};
+  --text-secondary: #{map.get($light, text-secondary)};
+  --text-muted: #{map.get($light, text-muted)};
+  
+  // Border colors - Light theme
+  --border-color: #{map.get($light, border-color)};
+  --border-light: #{map.get($light, border-light)};
+  
+  // Shadows - Light theme
+  --shadow-sm: #{map.get($light, shadow-sm)};
+  --shadow-md: #{map.get($light, shadow-md)};
+  --shadow-lg: #{map.get($light, shadow-lg)};
+  
+  // Status colors
+  --success-color: #{$success-color};
+  --warning-color: #{$warning-color};
+  --error-color: #{$error-color};
+  --info-color: #{$info-color};
+  
+  color-scheme: light;
+}
+
+// Dark theme
+[data-theme="dark"],
+:root.dark {
+  // Background colors - Dark theme
+  --bg-color: #{map.get($dark, bg-color)};
+  --bg-secondary: #{map.get($dark, bg-secondary)};
+  --panel-bg: #{map.get($dark, panel-bg)};
+  --header-bg: #{map.get($dark, header-bg)};
+  --item-bg: #{map.get($dark, item-bg)};
+  --hover-bg: #{map.get($dark, hover-bg)};
+  --input-bg: #{map.get($dark, input-bg)};
+  --button-bg: #{map.get($dark, button-bg)};
+  
+  // Text colors - Dark theme
+  --text-color: #{map.get($dark, text-color)};
+  --text-secondary: #{map.get($dark, text-secondary)};
+  --text-muted: #{map.get($dark, text-muted)};
+  
+  // Border colors - Dark theme
+  --border-color: #{map.get($dark, border-color)};
+  --border-light: #{map.get($dark, border-light)};
+  
+  // Shadows - Dark theme
+  --shadow-sm: #{map.get($dark, shadow-sm)};
+  --shadow-md: #{map.get($dark, shadow-md)};
+  --shadow-lg: #{map.get($dark, shadow-lg)};
+  
+  color-scheme: dark;
+}
+
+// System preference detection (when theme is 'system')
+@media (prefers-color-scheme: dark) {
+  [data-theme="system"] {
+    // Background colors - Dark theme
+    --bg-color: #{map.get($dark, bg-color)};
+    --bg-secondary: #{map.get($dark, bg-secondary)};
+    --panel-bg: #{map.get($dark, panel-bg)};
+    --header-bg: #{map.get($dark, header-bg)};
+    --item-bg: #{map.get($dark, item-bg)};
+    --hover-bg: #{map.get($dark, hover-bg)};
+    --input-bg: #{map.get($dark, input-bg)};
+    --button-bg: #{map.get($dark, button-bg)};
+    
+    // Text colors - Dark theme
+    --text-color: #{map.get($dark, text-color)};
+    --text-secondary: #{map.get($dark, text-secondary)};
+    --text-muted: #{map.get($dark, text-muted)};
+    
+    // Border colors - Dark theme
+    --border-color: #{map.get($dark, border-color)};
+    --border-light: #{map.get($dark, border-light)};
+    
+    // Shadows - Dark theme
+    --shadow-sm: #{map.get($dark, shadow-sm)};
+    --shadow-md: #{map.get($dark, shadow-md)};
+    --shadow-lg: #{map.get($dark, shadow-lg)};
+    
+    color-scheme: dark;
+  }
+}
+
+// ============================================
+// Global reset and base styles
+// ============================================
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: $font-size-base;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  height: 100%;
+  height: 100dvh; /* iPad Pro 11" and mobile: avoid address bar overflow */
+  overflow: hidden;
+}
+
+body {
+  font-family: 'PingFang SC', 'Microsoft YaHei', 'Hiragino Sans GB', 'WenQuanYi Micro Hei', sans-serif;
+  font-size: $font-size-base;
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  transition: background-color 0.3s, color 0.3s;
+  /* Safe area for iPad Pro 11" with viewport-fit=cover */
+  padding-left: env(safe-area-inset-left, 0);
+  padding-right: env(safe-area-inset-right, 0);
+}
+
+#app {
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+// Links
+a {
+  color: var(--primary-color);
+  text-decoration: none;
+  
+  &:hover {
+    color: var(--primary-light);
+  }
+}
+
+// ============================================
+// Scrollbar styling
+// ============================================
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-secondary);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 4px;
+  
+  &:hover {
+    background: var(--border-light);
+  }
+}
+
+// ============================================
+// Element Plus overrides
+// ============================================
+:root {
+  // Global font sizes for Element Plus
+  --el-font-size-extra-large: #{$font-size-xl};
+  --el-font-size-large: #{$font-size-lg};
+  --el-font-size-medium: #{$font-size-base};
+  --el-font-size-base: #{$font-size-md};
+  --el-font-size-small: #{$font-size-sm};
+  --el-font-size-extra-small: 13px;
+}
+
+.el-button {
+  font-size: $font-size-md;
+}
+
+.el-button--primary {
+  --el-button-bg-color: var(--primary-color);
+  --el-button-border-color: var(--primary-color);
+  --el-button-hover-bg-color: var(--primary-dark);
+  --el-button-hover-border-color: var(--primary-dark);
+  --el-button-active-bg-color: var(--primary-dark);
+  --el-button-active-border-color: var(--primary-dark);
+}
+
+.el-dialog {
+  --el-dialog-bg-color: var(--panel-bg);
+  --el-dialog-title-font-size: #{$font-size-lg};
+  
+  .el-dialog__header {
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 16px;
+  }
+  
+  .el-dialog__body {
+    font-size: $font-size-md;
+  }
+  
+  .el-dialog__footer {
+    border-top: 1px solid var(--border-color);
+    padding-top: 16px;
+  }
+}
+
+.el-input {
+  --el-input-bg-color: var(--input-bg);
+  --el-input-border-color: var(--border-color);
+  --el-input-hover-border-color: var(--primary-color);
+  --el-input-focus-border-color: var(--primary-color);
+  --el-input-text-color: var(--text-color);
+  --el-input-placeholder-color: var(--text-secondary);
+  font-size: $font-size-md;
+}
+
+.el-select {
+  --el-select-border-color-hover: var(--primary-color);
+  
+  .el-input__wrapper {
+    background-color: var(--input-bg);
+  }
+}
+
+.el-select-dropdown {
+  background-color: var(--panel-bg);
+  border-color: var(--border-color);
+}
+
+.el-select-dropdown__item {
+  color: var(--text-color);
+  
+  &.hover, &:hover {
+    background-color: var(--hover-bg);
+  }
+  
+  &.selected {
+    color: var(--primary-color);
+  }
+}
+
+.el-form-item__label {
+  color: var(--text-color);
+  font-size: $font-size-md;
+}
+
+.el-dropdown-menu {
+  --el-dropdown-menuItem-hover-fill: var(--hover-bg);
+  --el-dropdown-menuItem-hover-color: var(--primary-color);
+  background-color: var(--panel-bg);
+  border-color: var(--border-color);
+  font-size: $font-size-md;
+}
+
+.el-message-box {
+  --el-messagebox-title-color: var(--text-color);
+  background-color: var(--panel-bg);
+  border-color: var(--border-color);
+  font-size: $font-size-md;
+}
+
+.el-tag {
+  --el-tag-bg-color: var(--item-bg);
+  --el-tag-border-color: var(--border-color);
+  --el-tag-text-color: var(--text-color);
+}
+
+.el-pagination {
+  --el-pagination-button-disabled-bg-color: var(--item-bg);
+  --el-pagination-bg-color: var(--item-bg);
+  --el-pagination-button-color: var(--text-color);
+  --el-pagination-hover-color: var(--primary-color);
+}
+
+.el-loading-mask {
+  background-color: var(--bg-color);
+  opacity: 0.8;
+}
+
+.el-empty {
+  --el-empty-fill-color-1: var(--border-color);
+  --el-empty-fill-color-2: var(--item-bg);
+  --el-empty-fill-color-3: var(--hover-bg);
+  
+  .el-empty__description {
+    color: var(--text-secondary);
+  }
+}
+
+.el-tooltip__trigger {
+  outline: none;
+}
+
+.el-drawer {
+  background-color: var(--panel-bg);
+}
+
+.el-tabs__item {
+  color: var(--text-secondary);
+  
+  &.is-active {
+    color: var(--primary-color);
+  }
+  
+  &:hover {
+    color: var(--primary-color);
+  }
+}
+
+.el-tabs__active-bar {
+  background-color: var(--primary-color);
+}
+
+.el-switch {
+  --el-switch-on-color: var(--primary-color);
+}
+
+.el-switch__label.is-active {
+  color: var(--primary-color);
+}
+
+// ============================================
+// Element Plus dark mode overrides
+// ============================================
+.dark {
+  --el-color-primary: var(--primary-color);
+  --el-color-primary-light-3: var(--primary-light);
+  --el-color-primary-light-5: #{rgba($primary-color, 0.5)};
+  --el-color-primary-light-7: #{rgba($primary-color, 0.3)};
+  --el-color-primary-light-8: #{rgba($primary-color, 0.2)};
+  --el-color-primary-light-9: #{rgba($primary-color, 0.1)};
+  --el-color-primary-dark-2: var(--primary-dark);
+  
+  --el-bg-color: var(--bg-color);
+  --el-bg-color-page: var(--bg-secondary);
+  --el-bg-color-overlay: var(--panel-bg);
+  
+  --el-text-color-primary: var(--text-color);
+  --el-text-color-regular: var(--text-color);
+  --el-text-color-secondary: var(--text-secondary);
+  --el-text-color-placeholder: var(--text-muted);
+  
+  --el-border-color: var(--border-color);
+  --el-border-color-light: var(--border-light);
+  --el-border-color-lighter: var(--border-light);
+  --el-border-color-extra-light: var(--border-color);
+  
+  --el-fill-color: var(--item-bg);
+  --el-fill-color-light: var(--hover-bg);
+  --el-fill-color-lighter: var(--hover-bg);
+  --el-fill-color-extra-light: var(--item-bg);
+  --el-fill-color-blank: var(--panel-bg);
+}

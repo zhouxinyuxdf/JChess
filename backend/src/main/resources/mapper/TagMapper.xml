@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jc.xiangqi.mapper.TagMapper">
+
+    <resultMap id="TagResultMap" type="com.jc.xiangqi.entity.Tag">
+        <id property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="name" column="name"/>
+        <result property="color" column="color"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="gameCount" column="game_count"/>
+    </resultMap>
+
+    <select id="findById" resultMap="TagResultMap">
+        SELECT t.*, COUNT(gt.game_id) as game_count
+        FROM tags t
+        LEFT JOIN game_tags gt ON t.id = gt.tag_id
+        WHERE t.id = #{id}
+        GROUP BY t.id
+    </select>
+
+    <select id="findByUserIdAndName" resultMap="TagResultMap">
+        SELECT * FROM tags WHERE user_id = #{userId} AND name = #{name}
+    </select>
+
+    <select id="findByUserId" resultMap="TagResultMap">
+        SELECT t.*, COUNT(gt.game_id) as game_count
+        FROM tags t
+        LEFT JOIN game_tags gt ON t.id = gt.tag_id
+        WHERE t.user_id = #{userId}
+        GROUP BY t.id
+        ORDER BY t.created_at DESC
+    </select>
+
+    <select id="findByGameId" resultMap="TagResultMap">
+        SELECT t.*
+        FROM tags t
+        INNER JOIN game_tags gt ON t.id = gt.tag_id
+        WHERE gt.game_id = #{gameId}
+    </select>
+
+    <resultMap id="GameTagJoinResultMap" type="com.jc.xiangqi.dto.GameTagJoin">
+        <result property="gameId" column="game_id"/>
+        <association property="tag" javaType="com.jc.xiangqi.entity.Tag">
+            <id property="id" column="tag_id"/>
+            <result property="userId" column="tag_user_id"/>
+            <result property="name" column="tag_name"/>
+            <result property="color" column="tag_color"/>
+            <result property="createdAt" column="tag_created_at"/>
+        </association>
+    </resultMap>
+
+    <select id="findTagsByGameIds" resultMap="GameTagJoinResultMap">
+        SELECT gt.game_id,
+               t.id as tag_id, t.user_id as tag_user_id, t.name as tag_name,
+               t.color as tag_color, t.created_at as tag_created_at
+        FROM tags t
+        INNER JOIN game_tags gt ON t.id = gt.tag_id
+        WHERE gt.game_id IN
+        <foreach collection="gameIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+    <insert id="insert" parameterType="com.jc.xiangqi.entity.Tag" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO tags (user_id, name, color, created_at)
+        VALUES (#{userId}, #{name}, #{color}, NOW())
+    </insert>
+
+    <update id="update" parameterType="com.jc.xiangqi.entity.Tag">
+        UPDATE tags
+        <set>
+            <if test="name != null">name = #{name},</if>
+            <if test="color != null">color = #{color},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM tags WHERE id = #{id}
+    </delete>
+
+    <insert id="addTagToGame">
+        INSERT IGNORE INTO game_tags (game_id, tag_id) VALUES (#{gameId}, #{tagId})
+    </insert>
+
+    <delete id="removeTagFromGame">
+        DELETE FROM game_tags WHERE game_id = #{gameId} AND tag_id = #{tagId}
+    </delete>
+
+    <delete id="removeAllTagsFromGame">
+        DELETE FROM game_tags WHERE game_id = #{gameId}
+    </delete>
+
+</mapper>

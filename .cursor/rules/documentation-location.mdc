@@ -1,0 +1,32 @@
+---
+description: MD Documentation and plan files location convention
+alwaysApply: true
+---
+
+# Documentation Location
+
+All .md documentation files must be created under the `./docs` folder.
+
+## Exceptions
+
+- `README.md` in the project root is allowed
+
+## Rules
+
+- When creating documentation files (`.md`, `.txt`), place them in `./docs/`
+- The documentation file names need to start with a number(1. 2. 3. ...) in order to indicate the sequence of documentation files
+- Do NOT create documentation files in the project root (except `README.md`)
+- Do NOT create documentation files scattered across the codebase
+
+## Examples
+
+```
+# ✅ GOOD
+./README.md                    # Allowed in root
+./docs/1.architecture.md         # Documentation in docs folder
+./docs/2.api-design.md           # Documentation in docs folder
+
+# ❌ BAD
+./CONTRIBUTING.md              # Should be in ./docs/
+./design.md                    # Should be in ./docs/
+```

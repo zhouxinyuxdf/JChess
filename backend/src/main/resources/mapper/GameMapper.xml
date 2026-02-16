@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jc.xiangqi.mapper.GameMapper">
+
+    <resultMap id="GameResultMap" type="com.jc.xiangqi.entity.Game">
+        <id property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="title" column="title"/>
+        <result property="redPlayer" column="red_player"/>
+        <result property="blackPlayer" column="black_player"/>
+        <result property="event" column="event"/>
+        <result property="gameDate" column="game_date"/>
+        <result property="result" column="result"/>
+        <result property="comment" column="comment"/>
+        <result property="gameData" column="game_data"/>
+        <result property="isPublic" column="is_public"/>
+        <result property="viewCount" column="view_count"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+        <result property="username" column="username"/>
+        <result property="isFavorite" column="is_favorite"/>
+    </resultMap>
+
+    <resultMap id="GameWithTagsResultMap" type="com.jc.xiangqi.entity.Game" extends="GameResultMap">
+        <collection property="tags" ofType="com.jc.xiangqi.entity.Tag">
+            <id property="id" column="tag_id"/>
+            <result property="name" column="tag_name"/>
+            <result property="color" column="tag_color"/>
+        </collection>
+    </resultMap>
+
+    <select id="findById" resultMap="GameResultMap">
+        SELECT g.*, u.username
+        FROM games g
+        LEFT JOIN users u ON g.user_id = u.id
+        WHERE g.id = #{id}
+    </select>
+
+    <select id="findByIdWithDetails" resultMap="GameWithTagsResultMap">
+        SELECT g.*, u.username,
+               t.id as tag_id, t.name as tag_name, t.color as tag_color,
+               CASE WHEN f.id IS NOT NULL THEN 1 ELSE 0 END as is_favorite
+        FROM games g
+        LEFT JOIN users u ON g.user_id = u.id
+        LEFT JOIN game_tags gt ON g.id = gt.game_id
+        LEFT JOIN tags t ON gt.tag_id = t.id
+        LEFT JOIN favorites f ON g.id = f.game_id AND f.user_id = #{userId}
+        WHERE g.id = #{id}
+    </select>
+
+    <!-- Exclude game_data to speed up library list (large JSON not needed for list view) -->
+    <select id="findByUserId" resultMap="GameResultMap">
+        SELECT g.id, g.user_id, g.title, g.red_player, g.black_player, g.event, g.game_date,
+               g.result, g.comment, g.is_public, g.view_count, g.created_at, g.updated_at,
+               u.username
+        FROM games g
+        LEFT JOIN users u ON g.user_id = u.id
+        WHERE g.user_id = #{userId}
+        ORDER BY g.updated_at DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="findPublicGames" resultMap="GameResultMap">
+        SELECT g.*, u.username
+        FROM games g
+        LEFT JOIN users u ON g.user_id = u.id
+        WHERE g.is_public = 1
+        ORDER BY g.created_at DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <!-- Exclude game_data to speed up library search (large JSON not needed for list view) -->
+    <select id="searchGames" resultMap="GameResultMap">
+        SELECT DISTINCT g.id, g.user_id, g.title, g.red_player, g.black_player, g.event, g.game_date,
+               g.result, g.comment, g.is_public, g.view_count, g.created_at, g.updated_at,
+               u.username
+        FROM games g
+        LEFT JOIN users u ON g.user_id = u.id
+        LEFT JOIN game_tags gt ON g.id = gt.game_id
+        <where>
+            g.user_id = #{userId}
+            <if test="keyword != null and keyword != ''">
+                AND (g.title LIKE CONCAT('%', #{keyword}, '%')
+                     OR g.red_player LIKE CONCAT('%', #{keyword}, '%')
+                     OR g.black_player LIKE CONCAT('%', #{keyword}, '%')
+                     OR g.event LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="tagId != null">
+                AND gt.tag_id = #{tagId}
+            </if>
+        </where>
+        ORDER BY g.updated_at DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="countByUserId" resultType="int">
+        SELECT COUNT(*) FROM games WHERE user_id = #{userId}
+    </select>
+
+    <select id="countPublicGames" resultType="int">
+        SELECT COUNT(*) FROM games WHERE is_public = 1
+    </select>
+
+    <select id="countSearchResults" resultType="int">
+        SELECT COUNT(DISTINCT g.id)
+        FROM games g
+        LEFT JOIN game_tags gt ON g.id = gt.game_id
+        <where>
+            g.user_id = #{userId}
+            <if test="keyword != null and keyword != ''">
+                AND (g.title LIKE CONCAT('%', #{keyword}, '%')
+                     OR g.red_player LIKE CONCAT('%', #{keyword}, '%')
+                     OR g.black_player LIKE CONCAT('%', #{keyword}, '%')
+                     OR g.event LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="tagId != null">
+                AND gt.tag_id = #{tagId}
+            </if>
+        </where>
+    </select>
+
+    <insert id="insert" parameterType="com.jc.xiangqi.entity.Game" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO games (user_id, title, red_player, black_player, event, game_date, 
+                          result, comment, game_data, is_public, view_count, created_at, updated_at)
+        VALUES (#{userId}, #{title}, #{redPlayer}, #{blackPlayer}, #{event}, #{gameDate},
+                #{result}, #{comment}, #{gameData}, #{isPublic}, 0, NOW(), NOW())
+    </insert>
+
+    <update id="update" parameterType="com.jc.xiangqi.entity.Game">
+        UPDATE games
+        <set>
+            <if test="title != null">title = #{title},</if>
+            <if test="redPlayer != null">red_player = #{redPlayer},</if>
+            <if test="blackPlayer != null">black_player = #{blackPlayer},</if>
+            <if test="event != null">event = #{event},</if>
+            <if test="gameDate != null">game_date = #{gameDate},</if>
+            <if test="result != null">result = #{result},</if>
+            <if test="comment != null">comment = #{comment},</if>
+            <if test="gameData != null">game_data = #{gameData},</if>
+            <if test="isPublic != null">is_public = #{isPublic},</if>
+            updated_at = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM games WHERE id = #{id}
+    </delete>
+
+    <update id="incrementViewCount">
+        UPDATE games SET view_count = view_count + 1 WHERE id = #{id}
+    </update>
+
+</mapper>

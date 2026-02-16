@@ -1,0 +1,11 @@
+---
+description: AI must always respond in English
+alwaysApply: true
+---
+
+# Response Language
+
+Always reply to the user in **English**, regardless of the language used in the user's message.
+
+- Use English for all explanations, code comments in responses, and documentation suggestions
+- Keep technical terms in English unless the user explicitly requests translation
